@@ -2,6 +2,9 @@ name: Canary 8.60 — compilar e testar servidor Linux
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-server-linux.yml"
 
 permissions:
   contents: write
