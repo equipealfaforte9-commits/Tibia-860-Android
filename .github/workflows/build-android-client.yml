@@ -27,7 +27,10 @@ jobs:
         working-directory: client
         run: |
           set -euo pipefail
-          docker build -f Dockerfile.android --target apk-artifacts --output type=local,dest=../dist .
+          # Para o primeiro APK de teste, compilar somente arm64-v8a (Galaxy A26).
+          # Isso evita compilar LuaJIT para quatro arquiteturas que não serão usadas no aparelho.
+          sed -i 's#RUN cd /otclient && chmod +x build_luajit_android.sh && ./build_luajit_android.sh#RUN cd /otclient && chmod +x build_luajit_android.sh && OTCLIENT_ANDROID_ABIS=arm64-v8a ./build_luajit_android.sh#' Dockerfile.android
+          docker build --progress=plain -f Dockerfile.android --target apk-artifacts --output type=local,dest=../dist .
 
       - name: Publicar APK arm64 como artefato
         uses: actions/upload-artifact@v4
