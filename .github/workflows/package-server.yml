@@ -1,0 +1,63 @@
+name: Empacotar servidor Tibia 8.60
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/package-server.yml"
+      - "docs/INVENTARIO-CONTEUDO.md"
+
+permissions:
+  contents: read
+
+jobs:
+  package-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar projeto principal
+        uses: actions/checkout@v4
+
+      - name: Baixar servidor upstream na revisão fixada
+        uses: actions/checkout@v4
+        with:
+          repository: otg-br/global860
+          ref: 36b227f295df9c098ac104317706196229152b40
+          path: upstream/global860
+
+      - name: Validar conteúdo essencial
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f upstream/global860/LICENSE
+          test -f upstream/global860/Dockerfile
+          test -f upstream/global860/config.lua
+          test -f upstream/global860/data/world/forgotten.otbm
+          test -f upstream/global860/data/items/items.otb
+          test -f upstream/global860/data/items/items.xml
+          test -d upstream/global860/data/scripts/monsters
+          test -d upstream/global860/data/scripts/spells
+          test -d upstream/global860/data/npc
+          echo "Mapa, itens, monstros, magias, NPCs e motor do servidor encontrados."
+          printf "Monstros Lua: "
+          find upstream/global860/data/scripts/monsters -type f -name '*.lua' | wc -l
+          printf "Magias Lua: "
+          find upstream/global860/data/scripts/spells -type f -name '*.lua' | wc -l
+
+      - name: Montar pacote preservando a estrutura e a licença
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          tar -czf dist/tibia-860-server-source.tar.gz \
+            --exclude='.git' \
+            -C upstream/global860 .
+          sha256sum dist/tibia-860-server-source.tar.gz > dist/SHA256SUMS.txt
+          cp docs/INVENTARIO-CONTEUDO.md dist/INVENTARIO-CONTEUDO.md
+
+      - name: Publicar pacote como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: tibia-860-server-source
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
