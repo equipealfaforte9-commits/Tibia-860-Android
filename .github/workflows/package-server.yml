@@ -1,4 +1,4 @@
-name: Empacotar servidor Tibia 8.60
+name: Canary 8.60 — validar e empacotar servidor
 
 on:
   workflow_dispatch:
@@ -6,58 +6,83 @@ on:
     paths:
       - ".github/workflows/package-server.yml"
       - "docs/INVENTARIO-CONTEUDO.md"
+      - "README.md"
 
 permissions:
   contents: read
 
 jobs:
-  package-server:
-    runs-on: ubuntu-latest
+  validate-and-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CANARY_REF: 666a60f6fef803b043cbaf1c7b5fab219da9bfa9
     steps:
-      - name: Baixar projeto principal
+      - name: Checkout do projeto Android
         uses: actions/checkout@v4
 
-      - name: Baixar servidor upstream na revisão fixada
+      - name: Baixar Canary na revisão fixada
         uses: actions/checkout@v4
         with:
-          repository: otg-br/global860
-          ref: 36b227f295df9c098ac104317706196229152b40
-          path: upstream/global860
+          repository: opentibiabr/canary
+          ref: 666a60f6fef803b043cbaf1c7b5fab219da9bfa9
+          path: upstream/canary
+          fetch-depth: 1
 
-      - name: Validar conteúdo essencial
+      - name: Validar licença, protocolo e datapacks
         shell: bash
         run: |
           set -euo pipefail
-          test -f upstream/global860/LICENSE
-          test -f upstream/global860/Dockerfile
-          test -f upstream/global860/config.lua
-          test -f upstream/global860/data/world/forgotten.otbm
-          test -f upstream/global860/data/items/items.otb
-          test -f upstream/global860/data/items/items.xml
-          test -d upstream/global860/data/scripts/monsters
-          test -d upstream/global860/data/scripts/spells
-          test -d upstream/global860/data/npc
-          echo "Mapa, itens, monstros, magias, NPCs e motor do servidor encontrados."
-          printf "Monstros Lua: "
-          find upstream/global860/data/scripts/monsters -type f -name '*.lua' | wc -l
-          printf "Magias Lua: "
-          find upstream/global860/data/scripts/spells -type f -name '*.lua' | wc -l
+          cd upstream/canary
 
-      - name: Montar pacote preservando a estrutura e a licença
+          test -s LICENSE
+          test -s CMakeLists.txt
+          test -s config.lua.dist
+          test -d src
+          test -d data
+          test -d data-canary
+          test -d data-otservbr-global
+          test -s docs/systems/multiprotocol.md
+
+          grep -q "Cipsoft860Vanilla" docs/systems/multiprotocol.md
+          grep -q "legacy860GameProtocolPort" docs/systems/multiprotocol.md
+
+          MAP_COUNT="$(find data-canary data-otservbr-global -type f -iname '*.otbm' | wc -l)"
+          if [ "$MAP_COUNT" -lt 1 ]; then
+            echo "Nenhum mapa OTBM foi encontrado nos datapacks."
+            exit 1
+          fi
+
+          CANARY_MAP_COUNT="$(find data-canary -type f -iname '*.otbm' | wc -l)"
+          GLOBAL_MAP_COUNT="$(find data-otservbr-global -type f -iname '*.otbm' | wc -l)"
+
+          mkdir -p ../../dist
+          {
+            echo "Validação do servidor Canary para o projeto Tibia 8.60 Android"
+            echo "Revisão Canary: $CANARY_REF"
+            echo "Licença: arquivo LICENSE incluído no pacote (GNU GPL v2)"
+            echo "Perfil 8.60: Cipsoft860Vanilla documentado"
+            echo "Datapack data-canary: presente"
+            echo "Datapack data-otservbr-global: presente"
+            echo "Mapas OTBM em data-canary: $CANARY_MAP_COUNT"
+            echo "Mapas OTBM em data-otservbr-global: $GLOBAL_MAP_COUNT"
+            echo "Total de mapas OTBM: $MAP_COUNT"
+            echo "Resultado: validação estrutural concluída; compilação e login ainda não testados."
+          } | tee ../../dist/VALIDACAO-8.60.txt
+
+      - name: Criar pacote completo do código e datapacks
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p dist
-          tar -czf dist/tibia-860-server-source.tar.gz \
+          tar -czf dist/canary-860-server-source.tar.gz \
             --exclude='.git' \
-            -C upstream/global860 .
-          sha256sum dist/tibia-860-server-source.tar.gz > dist/SHA256SUMS.txt
-          cp docs/INVENTARIO-CONTEUDO.md dist/INVENTARIO-CONTEUDO.md
+            -C upstream/canary .
+          sha256sum dist/canary-860-server-source.tar.gz > dist/SHA256SUMS.txt
 
-      - name: Publicar pacote como artefato
+      - name: Publicar pacote para baixar no celular
         uses: actions/upload-artifact@v4
         with:
-          name: tibia-860-server-source
+          name: canary-860-server-source
           path: dist/
           if-no-files-found: error
           retention-days: 14
