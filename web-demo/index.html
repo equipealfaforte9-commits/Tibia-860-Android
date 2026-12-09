@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101a18"><title>Tibia 8.60 — Protótipo de Navegador</title>
+<style>
+:root{color-scheme:dark;--gold:#d6b36a;--panel:#171d1b;--line:#514b39;--muted:#a9a18d}
+*{box-sizing:border-box}body{margin:0;background:#0b100f;color:#e9e1ce;font:14px system-ui,Segoe UI,sans-serif;overflow:hidden}
+header{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#141b18;border-bottom:1px solid #3d4539}
+.brand{font-weight:800;letter-spacing:.12em;color:var(--gold)}.sub{font-size:11px;color:var(--muted)}
+main{height:calc(100dvh - 54px);display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:10px;padding:10px;max-width:1400px;margin:auto}
+.stage{position:relative;min-width:0;min-height:0;background:#111;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;touch-action:none}
+.hud{position:absolute;left:10px;top:10px;background:#101714dc;border:1px solid #5b523b;border-radius:6px;padding:8px 10px;font-size:12px;pointer-events:none}
+.bar{height:7px;width:132px;background:#352d29;margin-top:4px;border-radius:5px;overflow:hidden}.fill{height:100%;background:#a63731;width:100%}.mana{background:#3979a9;width:100%}
+.right{display:flex;flex-direction:column;gap:10px;min-height:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}.panel h3{margin:0 0 10px;color:var(--gold);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#0e1412;padding:8px;border-radius:5px}.stat b{display:block;font-size:18px}.stat small{color:var(--muted)}
+.inv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.slot{aspect-ratio:1;background:#0d1311;border:1px solid #474333;border-radius:5px;display:grid;place-items:center;font-size:22px;position:relative}.slot small{position:absolute;right:3px;bottom:1px;color:#d8c89b;font-size:9px}
+.log{font-size:12px;color:#c8bea7;line-height:1.5;min-height:80px}.hint{color:var(--muted);font-size:11px;line-height:1.5}
+.controls{display:none;position:absolute;bottom:12px;left:12px;right:12px;justify-content:space-between;align-items:end;pointer-events:none}
+.pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:4px;pointer-events:auto}.pad button,.act button{background:#1a211ddf;border:1px solid #88764b;color:#f2e3bd;border-radius:7px;font-size:18px;touch-action:none}
+.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}
+.act{display:flex;gap:7px;pointer-events:auto}.act button{width:52px;height:52px;font-size:12px}
+footer{color:var(--muted);font-size:10px;text-align:center;padding:5px}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:6px;gap:6px;height:calc(100dvh - 54px)}.right{display:none}.controls{display:flex}.hud{transform:scale(.88);transform-origin:top left}}
+</style></head>
+<body>
+<header><div><div class="brand">TIBIA 8.60 <span style="color:#e8e0cf">/ TESTE WEB</span></div><div class="sub">Protótipo jogável • mundo de demonstração</div></div><div class="sub" id="coord">X: 1000 · Y: 1000 · Z: 7</div></header>
+<main><section class="stage"><canvas id="game" width="960" height="640" aria-label="Mapa jogável"></canvas>
+<div class="hud"><b id="name">Aventureiro</b><div>HP <span id="hpnum">100/100</span><div class="bar"><div id="hp" class="fill"></div></div></div><div style="margin-top:5px">Mana 50/50<div class="bar"><div class="fill mana"></div></div></div><div style="margin-top:5px;color:#d9c58e">Nível 8 · EXP 42%</div></div>
+<div class="controls"><div class="pad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><div class="act"><button id="attack">ATACAR</button><button id="heal">POÇÃO</button></div></div>
+</section><aside class="right">
+<div class="panel"><h3>Personagem</h3><div class="stats"><div class="stat"><small>Nível</small><b>8</b></div><div class="stat"><small>Experiência</small><b id="exp">42%</b></div><div class="stat"><small>Vida</small><b id="hpSide">100</b></div><div class="stat"><small>Ouro</small><b id="gold">125</b></div></div></div>
+<div class="panel"><h3>Inventário</h3><div class="inv"><div class="slot">🗡️<small>1</small></div><div class="slot">🛡️</div><div class="slot">🧪<small id="potions">3</small></div><div class="slot">🪙</div><div class="slot">🪵</div><div class="slot">🧤</div><div class="slot">🥾</div><div class="slot">🪶</div></div></div>
+<div class="panel"><h3>Registro de batalha</h3><div class="log" id="log">Você entrou no mundo de teste. Explore o bosque e aproxime-se de uma criatura para atacar.</div></div>
+<div class="panel"><h3>Controles</h3><div class="hint">Teclado: WASD ou setas para andar. Espaço para atacar. H para usar poção. No celular, use os controles sobre o mapa.</div></div>
+<footer>Demo independente • gráficos provisórios originais • sem conexão ao servidor Canary nesta etapa.</footer>
+</aside></main>
+<script>
+(()=>{const c=document.getElementById('game'),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+const T=32,W=60,H=44;let px=30,py=22,hp=100,potions=3,gold=125,exp=42,step=0;
+const world=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>{let v=(Math.sin(x*12.989+y*78.233)*43758.5453)%1;v=Math.abs(v);if(x<2||y<2||x>W-3||y>H-3)return 1;if((x*7+y*13)%53===0)return 2;if(v>.94)return 3;return 0}));
+let monsters=[{x:34,y:19,hp:30,name:'Lobo',icon:'🐺'},{x:25,y:29,hp:24,name:'Slime',icon:'🟢'},{x:39,y:26,hp:35,name:'Goblin',icon:'👺'},{x:19,y:17,hp:24,name:'Slime',icon:'🟢'}];
+const log=t=>document.getElementById('log').textContent=t;
+function tile(x,y){let t=world[(y+H)%H][(x+W)%W];let sx=x*T,sy=y*T;ctx.fillStyle=t===1?'#343b35':t===2?'#315344':t===3?'#536044':'#65724a';ctx.fillRect(sx,sy,T,T);ctx.strokeStyle='rgba(25,35,24,.18)';ctx.strokeRect(sx,sy,T,T);
+if(t===2){ctx.fillStyle='#456f50';ctx.fillRect(sx+8,sy+5,17,21);ctx.fillStyle='#785b3c';ctx.fillRect(sx+14,sy+18,6,13);ctx.fillStyle='#6d8956';ctx.fillRect(sx+5,sy+10,23,12)}
+if(t===3){ctx.fillStyle='#a2a071';ctx.fillRect(sx+9,sy+11,14,10);ctx.fillStyle='#bac18a';ctx.fillRect(sx+12,sy+8,8,5)}
+}
+function draw(){ctx.clearRect(0,0,c.width,c.height);let cols=30,rows=20;let ox=Math.max(0,Math.min(W-cols,px-cols/2)),oy=Math.max(0,Math.min(H-rows,py-rows/2));for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)tile(ox+x,oy+y);
+monsters.forEach(m=>{let x=(m.x-ox)*T,y=(m.y-oy)*T;if(x<0||y<0||x>=c.width||y>=c.height)return;ctx.font='24px sans-serif';ctx.textAlign='center';ctx.fillText(m.icon,x+16,y+24);ctx.fillStyle='#271d18';ctx.fillRect(x+4,y+2,24,4);ctx.fillStyle='#b94b3e';ctx.fillRect(x+4,y+2,24*m.hp/35,4)});
+let x=(px-ox)*T,y=(py-oy)*T;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+16,y+27,11,5,0,0,7);ctx.fill();ctx.fillStyle='#d6b36a';ctx.fillRect(x+10,y+5,12,17);ctx.fillStyle='#d6b18b';ctx.fillRect(x+10,y,12,9);ctx.fillStyle='#304e72';ctx.fillRect(x+8,y+14,16,8);ctx.fillStyle='#e6d8b4';ctx.fillRect(x+12,y+2,3,3);ctx.fillRect(x+18,y+2,3,3);
+document.getElementById('coord').textContent='X: '+(1000+px)+' · Y: '+(1000+py)+' · Z: 7';requestAnimationFrame(()=>{});}
+function render(){draw();document.getElementById('hpnum').textContent=hp+'/100';document.getElementById('hp').style.width=hp+'%';document.getElementById('hpSide').textContent=hp;document.getElementById('gold').textContent=gold;document.getElementById('potions').textContent=potions;document.getElementById('exp').textContent=exp+'%'}
+function move(dx,dy){let nx=px+dx,ny=py+dy;if(nx<1||ny<1||nx>=W-1||ny>=H-1||world[ny][nx]===1||world[ny][nx]===2){log('O caminho está bloqueado.');return}if(monsters.some(m=>m.x===nx&&m.y===ny)){log('Uma criatura bloqueia o caminho. Ataque-a!');return}px=nx;py=ny;step++;if(step%7===0&&hp<100)hp=Math.min(100,hp+1);render()}
+function attack(){let m=monsters.find(m=>Math.abs(m.x-px)+Math.abs(m.y-py)<=1);if(!m){log('Nenhuma criatura ao alcance. Aproxime-se para atacar.');return}m.hp-=12;if(m.hp<=0){monsters=monsters.filter(a=>a!==m);gold+=8;exp=Math.min(100,exp+5);log(m.name+' derrotado! +8 moedas e +5% EXP.')}else{hp=Math.max(0,hp-4);log('Você atingiu '+m.name+'. A criatura revidou!');if(hp===0){hp=100;px=30;py=22;log('Você foi derrotado e retornou ao templo.')}}render()}
+function heal(){if(!potions){log('Você não tem mais poções.');return}if(hp===100){log('Sua vida já está cheia.');return}potions--;hp=Math.min(100,hp+35);log('Poção utilizada: +35 pontos de vida.');render()}
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase(),d={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[k];if(d){e.preventDefault();move(...d)}else if(k===' '){e.preventDefault();attack()}else if(k==='h')heal()});
+document.querySelectorAll('[data-dir]').forEach(b=>{let d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[b.dataset.dir];let timer;const start=e=>{e.preventDefault();move(...d);timer=setInterval(()=>move(...d),160)},stop=()=>clearInterval(timer);b.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop))});
+document.getElementById('attack').onclick=attack;document.getElementById('heal').onclick=heal;
+render();})();
+</script></body></html>
