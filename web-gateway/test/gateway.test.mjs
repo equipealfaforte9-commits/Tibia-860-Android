@@ -18,7 +18,7 @@ test("gateway exposes health and bridges binary WebSocket data to the configured
   });
   const child = spawn(process.execPath, ["server.mjs"], {
     cwd: new URL(".", import.meta.url),
-    env: { ...process.env, PORT: String(gatewayPort), CANARY_HOST: "127.0.0.1", CANARY_LOGIN_PORT: String(targetPort), CANARY_GAME_PORT: String(targetPort) },
+    env: { ...process.env, PORT: String(gatewayPort), CANARY_HOST: "127.0.0.1", CANARY_LOGIN_PORT: String(targetPort), CANARY_GAME_PORT: String(targetPort), ALLOWED_ORIGINS: "http://127.0.0.1" },
     stdio: "ignore"
   });
   try {
@@ -36,7 +36,7 @@ test("gateway exposes health and bridges binary WebSocket data to the configured
       };
       poll();
     });
-    const ws = new WebSocket(`ws://127.0.0.1:${gatewayPort}/login`);
+    const ws = new WebSocket(`ws://127.0.0.1:${gatewayPort}/login`, { headers: { Origin: "http://127.0.0.1" } });
     await once(ws, "open");
     const payload = Buffer.from([0, 1, 2, 255, 10, 13]);
     const echoed = once(ws, "message");
