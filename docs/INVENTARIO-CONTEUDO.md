@@ -1,25 +1,38 @@
-# Conteúdo integrado — servidor Tibia 8.60
+# Inventário do servidor — Canary / protocolo 8.60
 
 ## Origem fixada
-- Projeto: https://github.com/otg-br/global860
-- Revisão: `36b227f295df9c098ac104317706196229152b40`
-- Licença declarada pelo upstream: GPL-2.0 (consulte o arquivo LICENSE original).
 
-## Conteúdo encontrado na revisão
-- Mapa principal: `data/world/forgotten.otbm`
-- Configuração de mapa/spawn: `data/world/forgotten-house.xml` e `data/world/forgotten-spawn.xml`
-- Definições de itens: `data/items/items.otb` e `data/items/items.xml`
-- Criaturas: 367 arquivos Lua em `data/scripts/monsters/`
-- Magias: 140 arquivos em `data/scripts/spells/`
-- NPCs: arquivos XML/Lua em `data/npc/`
-- Scripts de ações, quests, eventos, talkactions e sistemas em `data/scripts/`
-- Motor do servidor, configuração, banco de dados e Dockerfile no repositório upstream.
+- Projeto: https://github.com/opentibiabr/canary
+- Revisão: `666a60f6fef803b043cbaf1c7b5fab219da9bfa9`
+- Licença do motor: GNU General Public License v2 (ver `LICENSE` no pacote).
+- Perfil documentado: `Cipsoft860Vanilla`.
 
-## Como obter o pacote completo
-O workflow `.github/workflows/package-server.yml` baixa exatamente a revisão acima, verifica a presença dos arquivos essenciais e publica um ZIP como artefato da execução do GitHub Actions. O pacote mantém a estrutura original e inclui a licença upstream.
+## Conteúdo encontrado no pacote Canary enviado
 
-## Limites importantes
-- Este conteúdo é a base do servidor, não um APK Android.
-- O mapa OTBM e os dados de servidor não substituem os arquivos gráficos do cliente (sprites, outfits, efeitos, itens e sons). O repositório OTClient tem a estrutura Android, mas o pacote de dados do cliente precisa ser preparado e compatibilizado com o protocolo 8.60.
-- Não copiar nem redistribuir sprites, mapas ou sons proprietários do Tibia sem autorização/licença válida.
-- A presença dos arquivos não significa que o servidor já foi compilado, iniciado ou testado em rede. Isso será confirmado em uma etapa de CI/execução.
+A auditoria do arquivo `canary-main.zip` encontrou:
+
+- Datapack `data-canary`, com mapa próprio `canary.otbm`.
+- Datapack `data-otservbr-global`, com dezenas de mapas OTBM.
+- Milhares de definições de monstros, NPCs, magias e scripts no conjunto Global.
+- Motor C++/Lua, esquema de banco de dados, configurações e ferramentas.
+- Documentação multiprotocolo que descreve o caminho de protocolo clássico 8.60.
+
+Os números exatos podem variar entre o ZIP enviado e a revisão upstream fixada no workflow. A execução do workflow gera um relatório atualizado com contagem de mapas e conteúdo.
+
+## Seleção de mundo para 8.60
+
+Não vamos assumir que o mapa global mais novo funciona integralmente com um cliente vanilla 8.60. A documentação Canary alerta que o perfil clássico usa layout de pacotes 8.60 e que o mundo pode exigir item mapper ou assets estendidos. Primeiro validaremos o datapack e os IDs de itens com o cliente escolhido.
+
+## Cliente e gráficos
+
+O pacote de servidor contém mapas OTBM e definições de conteúdo, mas isso não substitui os recursos gráficos do cliente: sprites, outfits, itens, efeitos e sons. O OTClient precisa receber um conjunto de assets compatível e legalmente utilizável.
+
+## Como obter o pacote
+
+O workflow `.github/workflows/package-server.yml` baixa a revisão fixa do Canary, valida o perfil 8.60, verifica os datapacks e mapas OTBM, e publica o código-fonte com a licença original como artefato do GitHub Actions.
+
+## Limites
+
+- O artefato não é um APK.
+- O empacotamento não comprova que o servidor já iniciou ou aceitou login.
+- O código do servidor não concede automaticamente direitos sobre assets proprietários do Tibia/CipSoft.
