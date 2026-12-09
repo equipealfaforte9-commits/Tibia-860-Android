@@ -8,7 +8,7 @@ Projeto independente para testar um servidor Open Tibia com protocolo clássico 
 - **Revisão fixada:** `666a60f6fef803b043cbaf1c7b5fab219da9bfa9`
 - **Licença do servidor:** GNU GPL v2 (arquivo LICENSE do upstream incluído no pacote).
 - **Conteúdo:** datapacks `data-otservbr-global` e `data-canary`; a compatibilidade de cada mundo está sendo validada.
-- **Cliente:** [OpenTibiaBR OTClient](https://github.com/opentibiabr/otclient), Android arm64 em compilação.
+- **Cliente:** [OpenTibiaBR OTClient](https://github.com/opentibiabr/otclient), compilação Android arm64.
 
 Canary documenta o perfil `Cipsoft860Vanilla` e uma porta de jogo legada 8.60 separada. Isso comprova que existe um caminho de protocolo implementado/documentado, mas não garante que qualquer pacote gráfico ou datapack moderno seja compatível com um cliente clássico sem adaptação.
 
@@ -17,10 +17,10 @@ Canary documenta o perfil `Cipsoft860Vanilla` e uma porta de jogo legada 8.60 se
 Abra a aba [Actions](https://github.com/equipealfaforte9-commits/Tibia-860-Android/actions) pelo celular.
 
 1. **Canary 8.60 — validar e empacotar servidor:** valida licença, protocolo, datapacks e mapas OTBM; publica o pacote do código-fonte.
-2. **Canary 8.60 — compilar e testar servidor Linux:** compila o executável Linux e executa os smoke tests upstream com banco de dados para os datapacks Canary e Global.
+2. **Canary 8.60 — compilar e testar servidor Linux:** compila o executável Linux e executa os smoke tests upstream com banco de dados para os datapacks Canary e Global. O workflow local foi ajustado para fazer checkout da revisão diretamente de `opentibiabr/canary`, evitando buscar o SHA no repositório deste projeto.
 3. **Android — gerar APK de teste OTClient 8.60:** compila o cliente Android arm64 a partir do Dockerfile oficial do OTClient e publica o APK, se a compilação concluir.
 
-O pacote de código do servidor já foi gerado com sucesso. A compilação Linux e a compilação Android estão em execução. Até a conclusão dos testes, não considerar o servidor ou o APK prontos para jogar.
+O pacote do código-fonte do servidor foi gerado. A compilação Linux corrigida já passou pelo checkout do repositório oficial e pela preparação das ferramentas; ainda precisa concluir compilação e testes. A compilação Android ainda não publicou APK. Não considerar o servidor ou o cliente prontos para jogar até que os artefatos e a conexão sejam verificados.
 
 ## Próximas metas
 
