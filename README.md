@@ -38,3 +38,9 @@ O código do Canary é GPL v2; cumprir os termos da licença ao distribuir modif
 
 - Servidor: https://github.com/opentibiabr/canary
 - Cliente: https://github.com/opentibiabr/otclient
+
+## Protótipo jogável no navegador
+
+Foi criado um protótipo web independente em `web-demo/index.html`, com mapa top-down original de demonstração, movimentação por teclado/toque, criaturas, ataque, vida, poções e inventário básico. Ele serve para testar rapidamente a sensação de jogo e os controles no navegador; **ainda não é o cliente OTClient Web e não se conecta ao servidor Canary**.
+
+O workflow `Publicar protótipo web` prepara o site automaticamente. Para publicar pela primeira vez, habilite GitHub Pages em [Settings → Pages](https://github.com/equipealfaforte9-commits/Tibia-860-Android/settings/pages) e selecione **Source: GitHub Actions**. Depois, execute novamente o workflow em [Actions](https://github.com/equipealfaforte9-commits/Tibia-860-Android/actions/workflows/deploy-web-demo.yml). O endereço esperado é https://equipealfaforte9-commits.github.io/Tibia-860-Android/.
