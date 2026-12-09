@@ -2,6 +2,9 @@ name: Android — gerar APK de teste OTClient 8.60
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-android-client.yml"
 
 permissions:
   contents: read
