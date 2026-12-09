@@ -1,0 +1,18 @@
+name: Canary 8.60 — compilar e testar servidor Linux
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-and-smoke:
+    name: Compilar Canary e executar smoke tests
+    uses: opentibiabr/canary/.github/workflows/reusable-build-linux.yml@666a60f6fef803b043cbaf1c7b5fab219da9bfa9
+    with:
+      buildtypes: '["linux-release"]'
+      run_canary_smoke: true
+      run_global_smoke: true
+      checkout_ref: "666a60f6fef803b043cbaf1c7b5fab219da9bfa9"
