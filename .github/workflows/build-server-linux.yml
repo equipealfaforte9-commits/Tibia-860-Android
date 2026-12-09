@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - ".github/workflows/build-server-linux.yml"
+      - ".github/workflows/reusable-build-canary.yml"
 
 permissions:
   contents: write
@@ -13,7 +14,7 @@ permissions:
 jobs:
   build-and-smoke:
     name: Compilar Canary e executar smoke tests
-    uses: opentibiabr/canary/.github/workflows/reusable-build-linux.yml@666a60f6fef803b043cbaf1c7b5fab219da9bfa9
+    uses: ./.github/workflows/reusable-build-canary.yml
     with:
       buildtypes: '["linux-release"]'
       run_canary_smoke: true
