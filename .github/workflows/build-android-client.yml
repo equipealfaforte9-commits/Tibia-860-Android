@@ -8,9 +8,31 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
   build-android:
     name: Compilar APK arm64 para Android
-    uses: opentibiabr/otclient/.github/workflows/reusable-build-android-apk.yml@0ddb025a37749a23ac635169f8651d74ad289e68
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Baixar OTClient na revisão compatível com 8.60
+        uses: actions/checkout@v4
+        with:
+          repository: opentibiabr/otclient
+          ref: 0ddb025a37749a23ac635169f8651d74ad289e68
+          path: client
+          fetch-depth: 1
+
+      - name: Compilar cliente Android com Docker
+        working-directory: client
+        run: |
+          set -euo pipefail
+          docker build -f Dockerfile.android --target apk-artifacts --output type=local,dest=../dist .
+
+      - name: Publicar APK arm64 como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: otclient-android-860-test
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 14
