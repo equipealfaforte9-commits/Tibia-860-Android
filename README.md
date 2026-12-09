@@ -14,6 +14,9 @@ Canary documenta o perfil `Cipsoft860Vanilla` e uma porta de jogo legada 8.60 se
 
 ## Primeiro teste automatizado
 
+Além do pacote do servidor, o workflow **Android — gerar APK de teste OTClient 8.60** compila uma versão arm64 do cliente OTClient. Ele foi fixado em uma revisão que lista compatibilidade com TFS 1.5 (8.0 / 8.60). Esse APK é um cliente-base de teste; ainda precisará receber assets gráficos compatíveis e a configuração de conexão do nosso servidor.
+
+
 1. Abra a aba **Actions** deste repositório.
 2. Execute **Canary 8.60 — validar e empacotar servidor**.
 3. Quando terminar, abra a execução e baixe o artefato `canary-860-server-source`.
