@@ -39,8 +39,30 @@ O código do Canary é GPL v2; cumprir os termos da licença ao distribuir modif
 - Servidor: https://github.com/opentibiabr/canary
 - Cliente: https://github.com/opentibiabr/otclient
 
-## Protótipo jogável no navegador
+## Cliente real no navegador — integração em andamento
 
-Foi criado um protótipo web independente em `web-demo/index.html`, com mapa top-down original de demonstração, movimentação por teclado/toque, criaturas, ataque, vida, poções e inventário básico. Ele serve para testar rapidamente a sensação de jogo e os controles no navegador; **ainda não é o cliente OTClient Web e não se conecta ao servidor Canary**.
+O protótipo HTML anterior não era um cliente Tibia e não se conectava ao servidor; ele não deve ser usado como teste do jogo. A rota correta é compilar um cliente WebAssembly compatível com 8.60 (AstraClient Web/OTClient) e conectá-lo ao Canary por duas pontes WebSocket binárias.
 
-O workflow `Publicar protótipo web` prepara o site automaticamente. Para publicar pela primeira vez, habilite GitHub Pages em [Settings → Pages](https://github.com/equipealfaforte9-commits/Tibia-860-Android/settings/pages) e selecione **Source: GitHub Actions**. Depois, execute novamente o workflow em [Actions](https://github.com/equipealfaforte9-commits/Tibia-860-Android/actions/workflows/deploy-web-demo.yml). O endereço esperado é https://equipealfaforte9-commits.github.io/Tibia-860-Android/.
+### Dados do servidor já aproveitados
+
+O pacote `canary-main.zip` forneceu o código do Canary, datapacks, mapas OTBM, definições de itens, monstros, NPCs, magias e scripts. Os mapas e os dados de gameplay ficam no servidor; o cliente precisa também de arquivos gráficos 8.60 compatíveis (`Tibia.dat`, `Tibia.spr` e `Tibia.otfi`) para desenhar o mundo. Esses três arquivos não estavam no ZIP do servidor e não serão substituídos por emojis ou tiles genéricos.
+
+### Ponte WebSocket
+
+A pasta `web-gateway/` contém uma ponte binária para o navegador:
+- `/login` encaminha WebSocket para TCP do Canary na porta 7171.
+- `/game` encaminha WebSocket para TCP legado 8.60 do Canary na porta 7175.
+- `/healthz` verifica se a ponte está ativa.
+- Define os cabeçalhos COOP/COEP necessários ao cliente WebAssembly.
+
+Variáveis: `PORT`, `CANARY_HOST`, `CANARY_LOGIN_PORT`, `CANARY_GAME_PORT` e `ALLOWED_ORIGINS`. A ponte não inicia o Canary nem substitui a hospedagem persistente do servidor.
+
+### Estado real
+
+- Servidor Linux Canary: compilação concluída e smoke tests dos datapacks executados.
+- Cliente Android: compilação ainda não confirmada.
+- Cliente navegador: cliente WebAssembly real escolhido; ainda precisa ser compilado e receber os assets 8.60.
+- Servidor online: ainda não há hospedagem persistente nem endereço público configurado.
+- Integração ponta a ponta: ainda não validada (login, lista de personagens, entrada no mundo, mapa e movimento).
+
+Não considerar o jogo pronto até esses testes passarem. GitHub Pages sozinho não executa o Canary nem aceita conexões TCP de jogo.
