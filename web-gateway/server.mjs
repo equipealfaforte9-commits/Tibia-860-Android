@@ -41,7 +41,7 @@ server.on("upgrade", (req, socket, head) => {
   const pathname = new URL(req.url || "/", "http://localhost").pathname;
   const targetPort = pathname === "/login" ? loginPort : pathname === "/game" ? gamePort : 0;
   const origin = req.headers.origin || "";
-  if (!targetPort || (allowedOrigins.size && !allowedOrigins.has(origin))) {
+  if (!targetPort || !allowedOrigins.size || !allowedOrigins.has(origin)) {
     socket.write("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
     socket.destroy();
     return;
