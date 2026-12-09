@@ -1,37 +1,39 @@
 # Tibia 860 Android — projeto próprio
 
-Projeto independente para criar um servidor Open Tibia baseado no protocolo clássico 8.60, priorizando o cliente Android.
+Projeto independente para testar um servidor Open Tibia com protocolo clássico 8.60 e preparar um cliente Android.
 
-## Estado atual
-- Repositório próprio criado e estrutura inicial preparada.
-- Base do servidor fixada em [otg-br/global860](https://github.com/otg-br/global860), revisão `36b227f295df9c098ac104317706196229152b40` (TFS 1.7, protocolo 8.60, licença declarada GPL-2.0).
-- Inventário do pacote confirmado: mapa `forgotten.otbm`, arquivos de itens, scripts de criaturas, magias, NPCs e sistemas.
-- Workflow `.github/workflows/package-server.yml` criado para baixar a revisão fixada, validar os arquivos essenciais e publicar o pacote completo do servidor como artefato do GitHub Actions.
-- Cliente selecionado para avaliação: [OpenTibiaBR/otclient](https://github.com/opentibiabr/otclient) (MIT; contém projeto Android). A compatibilidade exata com o protocolo 8.60 ainda precisa ser validada.
-- O pacote do servidor ainda não é um APK Android nem confirma que o servidor já foi compilado/iniciado com sucesso.
+## Base principal escolhida
 
-## Conteúdo do servidor
-Consulte [docs/INVENTARIO-CONTEUDO.md](docs/INVENTARIO-CONTEUDO.md) para a lista de mapas, itens, criaturas, magias, NPCs e scripts encontrados e para as limitações dos assets gráficos do cliente.
+- **Servidor:** [OpenTibiaBR Canary](https://github.com/opentibiabr/canary)
+- **Revisão fixada:** `666a60f6fef803b043cbaf1c7b5fab219da9bfa9`
+- **Licença do servidor:** GNU GPL v2 (arquivo LICENSE do upstream incluído no pacote).
+- **Conteúdo:** datapacks `data-otservbr-global` e `data-canary`; a seleção do mundo e a compatibilidade de cada mapa serão validadas antes do teste.
+- **Cliente em avaliação:** [OpenTibiaBR OTClient](https://github.com/opentibiabr/otclient), com projeto Android. A compatibilidade exata ainda precisa ser comprovada.
 
-## Objetivos
-1. Integrar e validar o servidor Linux com Docker e banco de dados.
-2. Adaptar e validar o cliente Android para protocolo 8.60.
-3. Preparar os dados gráficos do cliente com assets legalmente reutilizáveis.
-4. Automatizar verificações e builds com GitHub Actions.
-5. Testar login, criação de personagem, entrada no mapa, movimento, combate e persistência.
+Canary documenta o perfil `Cipsoft860Vanilla` e uma porta de jogo legada 8.60 separada. Isso comprova que existe um caminho de protocolo implementado/documentado, mas não garante que qualquer pacote gráfico ou datapack moderno seja compatível com um cliente clássico sem adaptação.
 
-## Estrutura
-- `docs/`: arquitetura, instalação, licenças e inventário do conteúdo.
-- `config/examples/`: exemplos de configuração sem senhas reais.
-- `.github/workflows/`: automações de CI e empacotamento.
-- `server/` e `client-android/`: integração de runtime ainda em andamento.
+## Primeiro teste automatizado
 
-## Importante
-O GitHub Actions pode compilar e validar o projeto, mas não hospeda um mundo MMORPG permanentemente. Para jogadores conectados será necessária uma VM/host Linux com portas e banco configurados. Não coloque senhas, chaves privadas ou dados pessoais neste repositório.
+1. Abra a aba **Actions** deste repositório.
+2. Execute **Canary 8.60 — validar e empacotar servidor**.
+3. Quando terminar, abra a execução e baixe o artefato `canary-860-server-source`.
+4. Confira o relatório de validação e os mapas incluídos.
 
-O código do servidor é licenciado separadamente dos assets gráficos. Não copiar nem redistribuir sprites, sons ou mapas proprietários do Tibia sem autorização/licença válida.
+O workflow baixa a revisão exata do Canary, verifica o perfil 8.60, os datapacks e os mapas OTBM e publica o código-fonte como artefato. Ele **não** significa que um servidor público já esteja hospedado ou que o APK Android esteja pronto.
 
-## Bases
-- Servidor: https://github.com/otg-br/global860
+## Próximas metas
+
+1. Validar o pacote e escolher um mapa/datapack que funcione com o perfil 8.60.
+2. Subir o servidor e banco em um host Linux persistente.
+3. Adaptar/compilar o OTClient para Android e protocolo 8.60.
+4. Testar login, criação de personagem, entrada no mapa, movimento e combate no celular.
+
+## Licenças e conteúdo gráfico
+
+O código do Canary é GPL v2; cumprir os termos da licença ao distribuir modificações. A licença do motor não concede direitos sobre sprites, sons ou outros assets proprietários do Tibia/CipSoft. Usaremos apenas conteúdo cuja origem e licença permitam o uso.
+
+## Repositórios de referência
+
+- Servidor: https://github.com/opentibiabr/canary
 - Cliente: https://github.com/opentibiabr/otclient
-- Build Android: https://github.com/opentibiabr/otclient/blob/main/android/BUILDING.md
+- Build Android do cliente: https://github.com/opentibiabr/otclient/blob/main/android/BUILDING.md
