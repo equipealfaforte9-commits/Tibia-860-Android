@@ -1,0 +1,13 @@
+name: Android — gerar APK de teste OTClient 8.60
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  build-android:
+    name: Compilar APK arm64 para Android
+    uses: opentibiabr/otclient/.github/workflows/reusable-build-android-apk.yml@0ddb025a37749a23ac635169f8651d74ad289e68
